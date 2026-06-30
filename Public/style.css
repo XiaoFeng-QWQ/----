@@ -1,0 +1,921 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Menlo', 'Consolas', monospace;
+    user-select: none;
+}
+
+body {
+    background: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+.status-bar,
+footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ddd;
+    padding: 5px 10px;
+}
+
+.connection-status {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.connected {
+    background: #d4edda;
+    color: #155724;
+}
+
+.disconnected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.game-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+}
+
+.canvas-area {
+    flex: 5;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #ccc;
+    overflow: hidden;
+    position: relative;
+}
+
+.canvas-area:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    background: white;
+}
+
+canvas {
+    touch-action: none;
+    cursor: crosshair;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* 工具栏 */
+.toolbar {
+    padding: 5px;
+    background: #eee;
+    border-top: 1px solid #ccc;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    transition: opacity 0.2s;
+}
+
+.toolbar.disabled-toolbar {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.foldable-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+}
+
+.fold-toggle {
+    background: #ccc;
+    border: none;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-right: 4px;
+}
+
+.color-btn {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.color-btn.active {
+    transform: scale(1.1);
+    box-shadow: 0 0 6px #000;
+}
+
+.tool-btn {
+    padding: 4px 8px;
+    background: #fff;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.tool-btn.active {
+    background: #d0d0d0;
+    border-color: #333;
+}
+
+.separator {
+    width: 1px;
+    height: 24px;
+    background: #aaa;
+    margin: 0 4px;
+}
+
+.native-color-picker {
+    width: 32px;
+    height: 28px;
+    padding: 2px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    cursor: pointer;
+    background: white;
+}
+
+.zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f8f8f8;
+    padding: 2px 6px;
+    border-radius: 12px;
+    border: 1px solid #aaa;
+}
+
+.zoom-btn {
+    background: white;
+    border: none;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#zoomLevel {
+    font-size: 12px;
+    min-width: 45px;
+    text-align: center;
+}
+
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #ccc;
+}
+
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.msg-sys {
+    color: #005c99;
+}
+
+.msg-err {
+    color: #c00;
+}
+
+.msg-usr {
+    color: #222;
+}
+
+#authOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(20, 20, 20, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.auth-card {
+    background: #fafafa;
+    width: 340px;
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.auth-card h3 {
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: #1e1e1e;
+    margin-bottom: 20px;
+    border-left: 6px solid #3b8cbf;
+    padding-left: 14px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    background: white;
+    border: 1px solid #cbd5e0;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #3b8cbf;
+    box-shadow: 0 0 0 3px rgba(59, 140, 191, 0.15);
+}
+
+.auth-card input.error {
+    border-color: #c00;
+    background-color: #fff3f3;
+}
+
+.auth-card .error-message {
+    color: #c00;
+    font-size: 0.75rem;
+    margin: -2px 0 10px 14px;
+    min-height: 16px;
+    display: block;
+}
+
+.auth-actions {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 8px;
+}
+
+.auth-actions button {
+    flex: 1;
+    background: #2d2d2d;
+    border: none;
+    color: white;
+    padding: 10px 0;
+    border-radius: 40px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 0.9rem;
+    border: 1px solid #2d2d2d;
+}
+
+.auth-actions button:hover {
+    background: #1a1a1a;
+}
+
+.auth-actions button:last-child {
+    background: white;
+    color: #2d2d2d;
+    border: 1px solid #aaa;
+}
+
+.auth-actions button:last-child:hover {
+    background: #eee;
+}
+
+.back-link {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: #666;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#roomListPanel {
+    width: 100%;
+    background: #ffffff;
+    padding: 12px;
+    border: 1px solid #ccc;
+    z-index: 100;
+    pointer-events: auto;
+    transition: opacity 0.15s;
+    font-family: 'Menlo', monospace;
+    height: 100%;
+}
+
+#roomListPanel.room-list-hidden {
+    display: none;
+}
+
+.roomlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.roomlist-header h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #333;
+    margin: 0;
+    border-left: 3px solid #2c3e50;
+    padding-left: 10px;
+}
+
+.create-room-btn {
+    background: #2c3e50;
+    border: 1px solid #1e2b37;
+    color: white;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.1s;
+}
+
+.create-room-btn:hover {
+    background: #1f2e3c;
+}
+
+.roomlist-content {
+    max-height: 280px;
+    overflow-y: auto;
+    margin-right: -6px;
+    padding-right: 6px;
+}
+
+.room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8f8f8;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    transition: all 0.1s;
+}
+
+.room-item:hover {
+    background: #ffffff;
+    border-color: #aaa;
+}
+
+.room-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.9rem;
+}
+
+.room-status {
+    font-size: 0.75rem;
+    background: #eee;
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: #333;
+}
+
+.room-status.playing {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.room-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.room-id {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.85rem;
+}
+
+.room-owner {
+    font-size: 0.7rem;
+    color: #4b5563;
+}
+
+.room-count {
+    background: #e9ecef;
+    border-radius: 12px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.empty-rooms {
+    text-align: center;
+    padding: 28px 10px;
+    color: #666;
+    font-size: 0.9rem;
+    background: #f8f8f8;
+    border-radius: 12px;
+    border: 1px dashed #ddd;
+}
+
+.input-area {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 2px 5px;
+}
+
+.chat-input {
+    flex: 1;
+    background: white;
+    border: 1px solid #cbd5e0;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-family: 'Menlo', 'Consolas', monospace;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    padding: 8px 18px;
+}
+
+.chat-input:focus {
+    border-color: #3b8cbf;
+    box-shadow: 0 0 0 3px rgba(59, 140, 191, 0.15);
+}
+
+.chat-input::placeholder {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    letter-spacing: 0.3px;
+}
+
+.send-btn {
+    background: #2c3e50;
+    border: none;
+    color: white;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #1e2b37;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    letter-spacing: 0.5px;
+    font-family: 'Menlo', 'Consolas', monospace;
+    padding: 8px 18px;
+}
+
+.send-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+
+.status-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-right: 8px;
+}
+
+.player-chip {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border: 1px solid #bbb;
+    border-radius: 12px;
+    font-size: 12px;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.player-chip button {
+    border: none;
+    background: #2c3e50;
+    color: #fff;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.player-chip button.secondary {
+    background: #6c757d;
+}
+
+.player-chip.hidden {
+    display: none;
+}
+
+.profile-modal {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+}
+
+.profile-modal.hidden {
+    display: none;
+}
+
+.profile-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 280px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.profile-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+}
+
+.profile-kv {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 6px 10px;
+    font-size: 13px;
+}
+
+.profile-actions {
+    margin-top: 12px;
+    text-align: right;
+}
+
+.profile-actions button {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #2c3e50;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.status-chip {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border: 1px solid #bbb;
+    border-radius: 12px;
+    font-size: 12px;
+    background: #fff;
+}
+
+.word-info {
+    background: #fff3cd;
+    border-color: #d39e00;
+}
+
+.action-btn {
+    background: #2c3e50;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.action-btn.secondary {
+    background: #6c757d;
+}
+
+.action-btn.hidden {
+    display: none;
+}
+
+.admin-panel {
+    border-top: 1px solid #ccc;
+    padding: 8px;
+    background: #f8f8f8;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-panel.hidden {
+    display: none;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-header strong {
+    font-size: 13px;
+}
+
+.admin-badge {
+    background: #d4edda;
+    color: #155724;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid #c3e6cb;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-actions input {
+    flex: 1;
+    min-width: 200px;
+    padding: 6px 8px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.admin-actions button {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid #333;
+    background: #2c3e50;
+    color: #fff;
+    cursor: pointer;
+}
+
+.admin-quick button {
+    background: #fff;
+    color: #222;
+    border: 1px solid #aaa;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.admin-tabs button {
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 1px solid #bbb;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-tabs button.active {
+    background: #2c3e50;
+    color: #fff;
+    border-color: #2c3e50;
+}
+
+.admin-body {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px;
+    min-height: 120px;
+    max-height: 260px;
+    overflow: auto;
+}
+
+.admin-tab {
+    display: none;
+}
+
+.admin-tab.active {
+    display: block;
+}
+
+.admin-section-title {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.admin-kv {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 6px 12px;
+    font-size: 12px;
+}
+
+.admin-kv div {
+    padding: 2px 0;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.admin-table th,
+.admin-table td {
+    border-bottom: 1px solid #eee;
+    padding: 4px 6px;
+    text-align: left;
+}
+
+.admin-table th {
+    background: #f6f6f6;
+    position: sticky;
+    top: 0;
+}
+
+.admin-table td.actions {
+    white-space: nowrap;
+}
+
+.admin-table button {
+    padding: 2px 6px;
+    margin-right: 4px;
+    border-radius: 6px;
+    border: 1px solid #888;
+    background: #fff;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.admin-table button.primary {
+    background: #2c3e50;
+    color: #fff;
+    border-color: #2c3e50;
+}
+
+.admin-hint {
+    font-size: 11px;
+    color: #666;
+}
+
+.admin-empty {
+    font-size: 12px;
+    color: #999;
+}
+
+.judge-overlay {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+}
+
+.judge-overlay.hidden {
+    display: none;
+}
+
+.judge-card {
+    background: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    min-width: 260px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.judge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.judge-list button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #f3f3f3;
+    cursor: pointer;
+}
+
+/* =========================================
+   移动端适配 (最大宽度 768px)
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* 防止在 iOS/Android 上拉动页面产生回弹 */
+    html,
+    body {
+        overflow: hidden;
+        overscroll-behavior-y: none;
+    }
+
+    /* 游戏主体改为上下布局 */
+    .game-container {
+        flex-direction: column;
+    }
+
+    /* 画布区域固定高度，防止被聊天框挤压 */
+    .canvas-area {
+        flex: none;
+        height: 55vh;
+        /* 占据屏幕的 55% */
+        border-right: none;
+        border-bottom: 1px solid #ccc;
+    }
+
+    /* 聊天区域占满剩余空间 */
+    .chat-area {
+        flex: 1;
+        min-height: 0;
+        /* 允许在 flex 容器中正常收缩 */
+    }
+
+    /* 状态栏允许换行 */
+    .status-bar {
+        flex-wrap: wrap;
+        gap: 5px;
+        font-size: 13px;
+    }
+
+    .status-left {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+    }
+
+    /* 状态控制按钮组换行显示 */
+    .status-controls {
+        width: 100%;
+        margin-top: 4px;
+        justify-content: flex-start;
+    }
+
+    /* 工具栏改为横向滑动，防止折行挡住画布 */
+    .toolbar,
+    .foldable-panel {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        /* iOS 流畅滚动 */
+        padding-bottom: 8px;
+        /* 留出一点滚动条空间 */
+    }
+
+    /* 隐藏滚动条让视觉更干净 */
+    .toolbar::-webkit-scrollbar,
+    .foldable-panel::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .toolbar::-webkit-scrollbar-thumb,
+    .foldable-panel::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+    }
+
+    /* 防止工具栏按钮被挤压变形 */
+    .tool-btn,
+    .color-btn,
+    .zoom-controls,
+    .separator {
+        flex-shrink: 0;
+    }
+
+    /* 登录/注册卡片自适应宽度 */
+    .auth-card {
+        width: 90%;
+        padding: 20px 16px;
+    }
+
+    /* 房间列表适配 */
+    .roomlist-content {
+        max-height: 40vh;
+    }
+}

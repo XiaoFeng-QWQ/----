@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>你画我猜</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="status-bar">
+        <div><strong>🎨 你画我猜</strong><span id="roomInfo"> | 房间: 未加入</span></div>
+        <div id="connectionStatus" class="connection-status disconnected">未连接</div>
+    </div>
+
+    <div class="game-container">
+        <div class="canvas-area" id="canvasArea">
+            <div id="roomListPanel" class="">
+                <div class="roomlist-header">
+                    <h4>📋 房间列表</h4>
+                    <button class="create-room-btn" id="htmlCreateRoomBtn">创建房间</button>
+                </div>
+                <div class="roomlist-content" id="roomListContainer">
+                    <div class="empty-rooms">暂无房间，点击上方按钮创建</div>
+                </div>
+            </div>
+
+            <div style="flex:1; overflow: auto; position: relative;" id="canvasScroll">
+                <canvas id="gameCanvas" style="display: block; transform-origin: 0 0;"></canvas>
+            </div>
+
+            <div class="toolbar disabled-toolbar" id="mainToolbar">
+                <button class="fold-toggle" id="foldToggle">▶</button>
+                <div class="foldable-panel" id="foldPanel">
+                    <button class="tool-btn active" data-tool="brush">🖌️ 画笔</button>
+                    <button class="tool-btn" data-tool="eraser">🧽 橡皮</button>
+                    <button class="tool-btn" data-tool="line">📏 直线</button>
+                    <button class="tool-btn" data-tool="rect">⬛ 矩形</button>
+                    <button class="tool-btn" data-tool="ellipse">⚪ 椭圆</button>
+                    <button class="tool-btn" data-tool="text">🔤 文本</button>
+                    <input type="color" id="nativeColorPicker" class="native-color-picker" value="#000000">
+                    <span class="separator"></span>
+                    <div class="color-btn active" style="background:#222" data-color="#222222"></div>
+                    <div class="color-btn" style="background:#e67e22" data-color="#e67e22"></div>
+                    <div class="color-btn" style="background:#3498db" data-color="#3498db"></div>
+                    <div class="color-btn" style="background:#27ae60" data-color="#27ae60"></div>
+                    <div class="color-btn" style="background:#f1c40f" data-color="#f1c40f"></div>
+                    <div class="color-btn" style="background:#e84393" data-color="#e84393"></div>
+                    <input type="range" id="lineWidth" min="1" max="20" value="3" style="width:70px">
+                    <span style="font-size:12px">粗细</span>
+                    <span class="separator"></span>
+                    <button class="tool-btn" id="importBtn">📂 导入</button>
+                    <button class="tool-btn" id="exportBtn">💾 导出</button>
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" id="zoomOut">−</button>
+                        <span id="zoomLevel">100%</span>
+                        <button class="zoom-btn" id="zoomIn">+</button>
+                    </div>
+                    <button class="tool-btn" id="fullscreenBtn">⛶ 全屏</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div id="messages"></div>
+            <div class="input-area">
+                <input type="text" id="chatInput" placeholder="输入答案或聊天..." class="chat-input">
+                <button id="sendChatBtn" class="send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>2026 你画我猜 · Apache License</p>
+        <p>Powered By Swoole & XiaoFengQWQ</p>
+    </footer>
+
+    <div id="authOverlay">
+        <div class="auth-card" id="loginCard">
+            <h3>登录</h3>
+            <input type="text" id="loginUsername" placeholder="昵称/用户名" autocomplete="off">
+            <div class="error-message" id="loginUsernameError"></div>
+            <input type="password" id="loginPassword" placeholder="密码">
+            <div class="error-message" id="loginPasswordError"></div>
+            <div class="auth-actions">
+                <button id="loginBtn">登录</button>
+                <button id="showRegisterBtn">注册</button>
+            </div>
+        </div>
+        <div class="auth-card hidden" id="registerCard">
+            <h3>注册</h3>
+            <input type="text" id="regUsername" placeholder="用户名">
+            <div class="error-message" id="regUsernameError"></div>
+            <input type="text" id="regNickname" placeholder="昵称">
+            <div class="error-message" id="regNicknameError"></div>
+            <input type="password" id="regPassword" placeholder="密码">
+            <div class="error-message" id="regPasswordError"></div>
+            <input type="password" id="regConfirmPassword" placeholder="确认密码">
+            <div class="error-message" id="regConfirmError"></div>
+            <div class="auth-actions">
+                <button id="registerBtn">注册</button>
+            </div>
+            <div class="back-link" id="backToLogin">← 已有账号？返回登录</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
